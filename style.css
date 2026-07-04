@@ -1,0 +1,298 @@
+/* ─── Reset & Base ─────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --clr-bg-start:    #0f0c29;
+  --clr-bg-mid:      #302b63;
+  --clr-bg-end:      #24243e;
+
+  --clr-glass-bg:    rgba(255, 255, 255, 0.07);
+  --clr-glass-border:rgba(255, 255, 255, 0.15);
+
+  --clr-display-bg:  rgba(0, 0, 0, 0.35);
+
+  --clr-btn-number:  rgba(255, 255, 255, 0.10);
+  --clr-btn-number-hover: rgba(255, 255, 255, 0.20);
+  --clr-btn-secondary: rgba(255, 255, 255, 0.18);
+  --clr-btn-secondary-hover: rgba(255, 255, 255, 0.30);
+
+  --clr-operator:    #f97316;
+  --clr-operator-hover: #fb923c;
+  --clr-equals:      linear-gradient(135deg, #f97316, #ef4444);
+  --clr-equals-hover:linear-gradient(135deg, #fb923c, #f87171);
+
+  --clr-text:        #ffffff;
+  --clr-text-dim:    rgba(255, 255, 255, 0.55);
+  --clr-error:       #ef4444;
+
+  --radius-calc:     28px;
+  --radius-btn:      16px;
+  --shadow-calc:     0 32px 80px rgba(0, 0, 0, 0.6);
+  --transition:      0.15s ease;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(
+    135deg,
+    var(--clr-bg-start),
+    var(--clr-bg-mid),
+    var(--clr-bg-end)
+  );
+  overflow: hidden;
+}
+
+/* ─── Animated background blobs ───────────────────────────────── */
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  animation: drift 10s ease-in-out infinite alternate;
+}
+
+.blob-1 {
+  width: 420px; height: 420px;
+  background: #7c3aed;
+  top: -120px; left: -100px;
+  animation-duration: 11s;
+}
+
+.blob-2 {
+  width: 350px; height: 350px;
+  background: #f97316;
+  bottom: -100px; right: -80px;
+  animation-duration: 13s;
+  animation-delay: -4s;
+}
+
+.blob-3 {
+  width: 300px; height: 300px;
+  background: #0ea5e9;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation-duration: 9s;
+  animation-delay: -2s;
+}
+
+@keyframes drift {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(40px) scale(1.08); }
+}
+
+/* ─── Wrapper ───────────────────────────────────────────────────── */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ─── Calculator shell ──────────────────────────────────────────── */
+.calculator {
+  width: 340px;
+  background: var(--clr-glass-bg);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: var(--radius-calc);
+  box-shadow: var(--shadow-calc);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ─── Display ───────────────────────────────────────────────────── */
+.display {
+  background: var(--clr-display-bg);
+  border-radius: 16px;
+  padding: 18px 20px 14px;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 6px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.display__expression {
+  font-size: 14px;
+  color: var(--clr-text-dim);
+  min-height: 20px;
+  word-break: break-all;
+  text-align: right;
+  letter-spacing: 0.5px;
+}
+
+.display__current {
+  font-size: 48px;
+  font-weight: 300;
+  color: var(--clr-text);
+  word-break: break-all;
+  text-align: right;
+  line-height: 1;
+  transition: color var(--transition);
+  letter-spacing: -1px;
+}
+
+.display__current.error {
+  font-size: 28px;
+  color: var(--clr-error);
+}
+
+.display__current.small {
+  font-size: 32px;
+}
+
+.display__current.xsmall {
+  font-size: 24px;
+}
+
+/* ─── Button grid ───────────────────────────────────────────────── */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+/* ─── All buttons shared base ───────────────────────────────────── */
+.btn {
+  height: 68px;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-family: 'Inter', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--clr-text);
+  cursor: pointer;
+  transition:
+    background var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition);
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  letter-spacing: 0.3px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background 0.1s;
+  border-radius: inherit;
+}
+
+.btn:active::after {
+  background: rgba(255,255,255,0.1);
+}
+
+.btn:active {
+  transform: scale(0.94);
+}
+
+/* Number buttons */
+.btn--number {
+  background: var(--clr-btn-number);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.btn--number:hover {
+  background: var(--clr-btn-number-hover);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+}
+
+/* Secondary buttons (C, +/-, %) */
+.btn--secondary {
+  background: var(--clr-btn-secondary);
+  border: 1px solid rgba(255,255,255,0.12);
+  font-size: 16px;
+}
+
+.btn--secondary:hover {
+  background: var(--clr-btn-secondary-hover);
+}
+
+/* Operator buttons */
+.btn--operator {
+  background: var(--clr-operator);
+  border: 1px solid transparent;
+  box-shadow: 0 4px 20px rgba(249, 115, 22, 0.35);
+  font-size: 24px;
+}
+
+.btn--operator:hover {
+  background: var(--clr-operator-hover);
+  box-shadow: 0 6px 28px rgba(249, 115, 22, 0.5);
+}
+
+.btn--operator.active {
+  background: #ffffff;
+  color: var(--clr-operator);
+}
+
+/* Equals button */
+.btn--equals {
+  background: var(--clr-equals);
+  border: 1px solid transparent;
+  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.35);
+  font-size: 24px;
+}
+
+.btn--equals:hover {
+  background: var(--clr-equals-hover);
+  box-shadow: 0 6px 28px rgba(239, 68, 68, 0.5);
+}
+
+/* Wide button spanning 2 columns */
+.btn--wide {
+  grid-column: span 2;
+}
+
+/* ─── Credit line ───────────────────────────────────────────────── */
+.credit {
+  text-align: center;
+  font-size: 11px;
+  color: var(--clr-text-dim);
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+
+/* ─── Responsive ────────────────────────────────────────────────── */
+@media (max-width: 380px) {
+  .calculator {
+    width: 310px;
+    padding: 18px 14px 16px;
+  }
+
+  .btn {
+    height: 60px;
+    font-size: 18px;
+  }
+
+  .display__current {
+    font-size: 40px;
+  }
+}
