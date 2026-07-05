@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow — To-Do App</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+
+    <!-- Background -->
+    <div class="bg" aria-hidden="true">
+      <div class="bg__blob bg__blob--1"></div>
+      <div class="bg__blob bg__blob--2"></div>
+    </div>
+
+    <div class="app">
+
+      <!-- ── HEADER ────────────────────────────────────────────── -->
+      <header class="header">
+        <div class="header__brand">
+          <span class="header__icon">✅</span>
+          <div>
+            <h1 class="header__title">TaskFlow</h1>
+            <p class="header__sub">Stay on top of everything</p>
+          </div>
+        </div>
+
+        <!-- Live stats bar -->
+        <div class="stats" id="stats" aria-live="polite">
+          <div class="stats__chip stats__chip--pending">
+            <span class="stats__dot stats__dot--pending"></span>
+            <span id="pending-count">0</span> pending
+          </div>
+          <div class="stats__chip stats__chip--done">
+            <span class="stats__dot stats__dot--done"></span>
+            <span id="done-count">0</span> completed
+          </div>
+        </div>
+      </header>
+
+      <!-- ── ADD TASK ──────────────────────────────────────────── -->
+      <div class="add-bar">
+        <div class="add-bar__inner">
+          <input
+            type="text"
+            id="task-input"
+            class="add-bar__input"
+            placeholder="What do you need to do?"
+            maxlength="200"
+            aria-label="New task"
+            autocomplete="off"
+          />
+          <button class="add-bar__btn" id="add-btn" aria-label="Add task">
+            <span class="add-bar__btn-icon">+</span>
+            <span class="add-bar__btn-text">Add Task</span>
+          </button>
+        </div>
+        <p class="add-bar__error" id="input-error" aria-live="assertive"></p>
+      </div>
+
+      <!-- ── TASK LISTS ────────────────────────────────────────── -->
+      <div class="lists">
+
+        <!-- Pending -->
+        <section class="list-section" aria-label="Pending tasks">
+          <div class="list-section__header">
+            <h2 class="list-section__title">
+              <span class="list-section__dot list-section__dot--pending"></span>
+              Pending
+            </h2>
+            <button
+              class="list-section__clear"
+              id="clear-pending-btn"
+              aria-label="Clear all pending tasks"
+              title="Clear all pending"
+            >Clear all</button>
+          </div>
+
+          <ul class="task-list" id="pending-list" aria-label="Pending tasks list">
+          </ul>
+
+          <!-- Empty state -->
+          <div class="empty" id="pending-empty">
+            <div class="empty__icon">🎉</div>
+            <p class="empty__title">All clear!</p>
+            <p class="empty__sub">No pending tasks. Add one above.</p>
+          </div>
+        </section>
+
+        <!-- Completed -->
+        <section class="list-section" aria-label="Completed tasks">
+          <div class="list-section__header">
+            <h2 class="list-section__title">
+              <span class="list-section__dot list-section__dot--done"></span>
+              Completed
+            </h2>
+            <button
+              class="list-section__clear"
+              id="clear-done-btn"
+              aria-label="Clear all completed tasks"
+              title="Clear all completed"
+            >Clear all</button>
+          </div>
+
+          <ul class="task-list" id="done-list" aria-label="Completed tasks list">
+          </ul>
+
+          <!-- Empty state -->
+          <div class="empty" id="done-empty">
+            <div class="empty__icon">⏳</div>
+            <p class="empty__title">Nothing here yet</p>
+            <p class="empty__sub">Complete a task to see it here.</p>
+          </div>
+        </section>
+
+      </div>
+
+    </div><!-- /.app -->
+
+    <!-- Toast notification container -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
