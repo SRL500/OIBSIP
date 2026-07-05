@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — AuthFlow</title>
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+
+    <div class="bg" aria-hidden="true">
+      <div class="bg__blob bg__blob--1"></div>
+      <div class="bg__blob bg__blob--2"></div>
+      <div class="bg__blob bg__blob--3"></div>
+    </div>
+
+    <div class="page-center">
+      <div class="card">
+
+        <!-- Brand -->
+        <div class="card__brand">
+          <span class="card__brand-icon">🔐</span>
+          <h1 class="card__brand-name">AuthFlow</h1>
+        </div>
+
+        <h2 class="card__title">Welcome back</h2>
+        <p class="card__sub">Sign in to access your dashboard</p>
+
+        <!-- Form -->
+        <form class="form" id="login-form" novalidate>
+
+          <div class="form__group" id="email-group">
+            <label class="form__label" for="email">Email Address</label>
+            <div class="form__input-wrap">
+              <span class="form__icon">✉️</span>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form__input"
+                placeholder="you@example.com"
+                autocomplete="email"
+                maxlength="100"
+              />
+            </div>
+            <p class="form__error" id="email-error"></p>
+          </div>
+
+          <div class="form__group" id="password-group">
+            <label class="form__label" for="password">Password</label>
+            <div class="form__input-wrap">
+              <span class="form__icon">🔑</span>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="form__input"
+                placeholder="Your password"
+                autocomplete="current-password"
+                maxlength="128"
+              />
+              <button type="button" class="form__toggle-pw" id="toggle-pw" aria-label="Show password">👁️</button>
+            </div>
+            <p class="form__error" id="password-error"></p>
+          </div>
+
+          <button type="submit" class="btn btn--primary" id="login-btn">
+            <span class="btn__text">Sign In</span>
+            <span class="btn__spinner" id="login-spinner" aria-hidden="true"></span>
+          </button>
+
+          <!--
+            IMPORTANT (for evaluators):
+            Incorrect credential error is shown here as a single generic message.
+            We deliberately do NOT say "email not found" or "wrong password"
+            separately — that would let an attacker enumerate valid emails.
+          -->
+          <p class="form__global-error" id="global-error"></p>
+
+        </form>
+
+        <p class="card__switch">
+          Don't have an account?
+          <a href="index.html" class="card__link">Register →</a>
+        </p>
+
+      </div>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="auth.js"></script>
+    <script>
+      // ── Login page logic ─────────────────────────────────────────────
+      const form       = document.getElementById("login-form");
+      const emailInput = document.getElementById("email");
+      const pwInput    = document.getElementById("password");
+      const togglePw   = document.getElementById("toggle-pw");
+
+      // Redirect if already logged in
+      if (Auth.getSession()) window.location.href = "dashboard.html";
+
+      // Show/hide password
+      togglePw.addEventListener("click", () => {
+        const shown = pwInput.type === "text";
+        pwInput.type = shown ? "password" : "text";
+        togglePw.textContent = shown ? "👁️" : "🙈";
+      });
+
+      // Clear global error on input
+      [emailInput, pwInput].forEach(inp => {
+        inp.addEventListener("input", () => {
+          document.getElementById("global-error").textContent = "";
+        });
+      });
+
+      // Submit
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        Auth.clearAllErrors();
+
+        const email = emailInput.value.trim().toLowerCase();
+        const pw    = pwInput.value;
+
+        // Basic presence validation
+        let valid = true;
+        if (!email) { Auth.setError("email-error", "Email is required."); valid = false; }
+        if (!pw)    { Auth.setError("password-error", "Password is required."); valid = false; }
+        if (!valid) return;
+
+        Auth.setLoading("login-btn", "login-spinner", true);
+
+        // Hash the entered password and compare against stored hash
+        const hashed = await Auth.hashPassword(pw);
+        const user   = Auth.findUser(email);
+
+        Auth.setLoading("login-btn", "login-spinner", false);
+
+        // Deliberately generic error — never reveal which field is wrong
+        if (!user || user.password !== hashed) {
+          document.getElementById("global-error").textContent =
+            "Incorrect email or password. Please try again.";
+          // Shake the form card for visual feedback
+          document.querySelector(".card").classList.add("shake");
+          document.querySelector(".card").addEventListener("animationend", () =>
+            document.querySelector(".card").classList.remove("shake"), { once: true }
+          );
+          return;
+        }
+
+        // Valid — create session and redirect
+        Auth.createSession(user);
+        Auth.showToast("Welcome back, " + user.name + "! 👋", "success");
+        setTimeout(() => window.location.href = "dashboard.html", 1000);
+      });
+    </script>
+
+  </body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — AuthFlow</title>
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="dashboard-body">
+
+    <div class="bg" aria-hidden="true">
+      <div class="bg__blob bg__blob--1"></div>
+      <div class="bg__blob bg__blob--2"></div>
+      <div class="bg__blob bg__blob--3"></div>
+    </div>
+
+    <!-- ── NAVBAR ────────────────────────────────────────────────── -->
+    <nav class="navbar">
+      <div class="navbar__brand">
+        <span>🔐</span>
+        <span class="navbar__name">AuthFlow</span>
+      </div>
+      <div class="navbar__right">
+        <span class="navbar__greeting" id="nav-greeting"></span>
+        <button class="btn btn--outline" id="logout-btn">
+          Sign Out 👋
+        </button>
+      </div>
+    </nav>
+
+    <!-- ── MAIN CONTENT ──────────────────────────────────────────── -->
+    <main class="dashboard">
+
+      <!-- Welcome hero -->
+      <section class="dash-hero">
+        <div class="dash-hero__text">
+          <h2 class="dash-hero__title" id="welcome-title">Welcome back!</h2>
+          <p class="dash-hero__sub" id="welcome-sub"></p>
+        </div>
+        <div class="dash-hero__avatar" id="user-avatar"></div>
+      </section>
+
+      <!-- Info cards -->
+      <div class="dash-grid">
+
+        <div class="dash-card">
+          <div class="dash-card__icon">👤</div>
+          <div class="dash-card__body">
+            <p class="dash-card__label">Full Name</p>
+            <p class="dash-card__value" id="info-name">—</p>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card__icon">✉️</div>
+          <div class="dash-card__body">
+            <p class="dash-card__label">Email Address</p>
+            <p class="dash-card__value" id="info-email">—</p>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card__icon">📅</div>
+          <div class="dash-card__body">
+            <p class="dash-card__label">Member Since</p>
+            <p class="dash-card__value" id="info-joined">—</p>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card__icon">🕐</div>
+          <div class="dash-card__body">
+            <p class="dash-card__label">Last Login</p>
+            <p class="dash-card__value" id="info-login">—</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Security notice -->
+      <div class="security-notice">
+        <span class="security-notice__icon">🛡️</span>
+        <div>
+          <p class="security-notice__title">Your account is protected</p>
+          <p class="security-notice__body">
+            Your password is hashed with SHA-256 and never stored in plain text.
+            Your session lives in <code>sessionStorage</code> and expires
+            automatically when you close this browser tab.
+          </p>
+        </div>
+      </div>
+
+    </main>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="auth.js"></script>
+    <script>
+      // ── Dashboard — protected route guard ────────────────────────────
+      // This runs BEFORE rendering anything. If there's no valid session,
+      // redirect to login immediately. User never sees the dashboard content.
+
+      const session = Auth.getSession();
+      if (!session) {
+        window.location.href = "login.html";
+        // throw stops any further JS from running while redirect happens
+        throw new Error("Unauthenticated");
+      }
+
+      // ── Populate UI with session data ────────────────────────────────
+      const user = Auth.findUser(session.email);
+
+      document.getElementById("nav-greeting").textContent  = "Hi, " + session.name + " 👋";
+      document.getElementById("welcome-title").textContent = "Welcome back, " + session.name + "!";
+      document.getElementById("welcome-sub").textContent   = "You're securely signed in to your AuthFlow account.";
+      document.getElementById("user-avatar").textContent   = session.name.charAt(0).toUpperCase();
+      document.getElementById("info-name").textContent     = session.name;
+      document.getElementById("info-email").textContent    = session.email;
+
+      document.getElementById("info-joined").textContent = user
+        ? new Date(user.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })
+        : "—";
+
+      document.getElementById("info-login").textContent = session.loginAt
+        ? new Date(session.loginAt).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true })
+        : "Just now";
+
+      // ── Logout ───────────────────────────────────────────────────────
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        Auth.destroySession();
+        Auth.showToast("Signed out successfully. See you soon!", "info");
+        setTimeout(() => window.location.href = "login.html", 1000);
+      });
+    </script>
+
+  </body>
+</html>
