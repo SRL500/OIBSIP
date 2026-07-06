@@ -145,7 +145,11 @@ a protected dashboard, and SHA-256 password hashing.
 ## 🔗 Links
 
 - **GitHub Repo:** [github.com/srl500/OIBSIP](https://github.com/srl500/OIBSIP)
-- **LinkedIn:** *(add your LinkedIn post links here after posting)*
+- **LinkedIn:** 
+*Task 1: (https://www.linkedin.com/feed/update/urn:li:activity:7479608880411594752/)*
+*Task 2: (https://www.linkedin.com/feed/update/urn:li:activity:7479622620485914624/)*
+*Task 3: (https://www.linkedin.com/feed/update/urn:li:activity:7479768170094817281/)*
+*Task 4: (https://www.linkedin.com/feed/update/urn:li:activity:7479768578917916672/)*
 - **Oasis Infobyte:** [oasisinfobyte.com](https://oasisinfobyte.com)
 
 ---
